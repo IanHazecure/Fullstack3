@@ -37,6 +37,10 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/temas/**", "/api/comentarios/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/temas/**", "/api/comentarios/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/libros/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/libros/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/libros/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/libros/**").hasRole("ADMIN")
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -59,6 +59,7 @@ public class LibroService {
         }
         return libroRepository.findByTituloContainingIgnoreCaseOrAutorContainingIgnoreCase(q, q);
     }
+    public boolean eliminar(Long id) {
         if (!libroRepository.existsById(id)) {
             return false;
         }

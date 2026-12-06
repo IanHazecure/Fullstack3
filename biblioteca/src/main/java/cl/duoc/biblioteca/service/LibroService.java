@@ -53,7 +53,12 @@ public class LibroService {
 
 
 
-    public boolean eliminar(Long id) {
+    public List<Libro> buscar(String q) {
+        if (q == null || q.isBlank()) {
+            return listar();
+        }
+        return libroRepository.findByTituloContainingIgnoreCaseOrAutorContainingIgnoreCase(q, q);
+    }
         if (!libroRepository.existsById(id)) {
             return false;
         }

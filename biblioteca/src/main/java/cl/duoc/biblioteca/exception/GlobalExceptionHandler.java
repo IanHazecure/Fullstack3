@@ -68,6 +68,11 @@ public class GlobalExceptionHandler {
             Map.of());
         }
 
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ApiError> handleNotFoundRecord(NotFoundException exception, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "Not found", exception.getMessage(), request.getRequestURI(), Map.of());
+    }
+
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiError> handleConflict(ConflictException exception, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "Conflict", exception.getMessage(), request.getRequestURI(), Map.of());

@@ -49,11 +49,10 @@ public class LibroController {
     }
 
     @PutMapping("/{id}")
-        public ResponseEntity<Libro> actualizar(@PathVariable @Positive(message = "El id debe ser positivo") Long id,
+    public ResponseEntity<Libro> actualizar(@PathVariable @Positive(message = "El id debe ser positivo") Long id,
             @Valid @RequestBody Libro datos) {
-        Optional<Libro> libro = libroService.actualizar(id, datos);
-        return libro.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        Libro libro = libroService.actualizar(id, datos);
+        return ResponseEntity.ok(libro);
     }
 
     @DeleteMapping("/{id}")

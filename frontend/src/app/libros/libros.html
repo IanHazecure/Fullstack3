@@ -1,0 +1,16 @@
+<h2>Libros</h2>
+<form (ngSubmit)="guardar()">
+  <input [(ngModel)]="form.titulo" name="titulo" placeholder="Título" required />
+  <input [(ngModel)]="form.autor" name="autor" placeholder="Autor" required />
+  <input [(ngModel)]="form.anioPublicacion" name="anio" type="number" />
+  <input [(ngModel)]="form.genero" name="genero" placeholder="Género" />
+  <button type="submit">{{ editandoId ? 'Actualizar' : 'Crear' }}</button>
+  <button type="button" (click)="reset()">Limpiar</button>
+</form>
+<ul>
+  <li *ngFor="let l of libros">
+    {{ l.titulo }} - {{ l.autor }} ({{ l.anioPublicacion }})
+    <button (click)="editar(l)">Editar</button>
+    <button (click)="eliminar(l.id)">Eliminar</button>
+  </li>
+</ul>

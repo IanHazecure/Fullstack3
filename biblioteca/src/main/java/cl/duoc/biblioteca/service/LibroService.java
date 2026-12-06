@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import cl.duoc.biblioteca.exception.NotFoundException;
 import cl.duoc.biblioteca.model.Libro;
 import cl.duoc.biblioteca.repository.LibroRepository;
 
@@ -40,23 +41,24 @@ public class LibroService {
     }
     /////////////////
 
-    public Optional<Libro> actualizar(Long id, Libro datos) {
-        Optional<Libro> encontrado = libroRepository.findById(id);
-        if (encontrado.isEmpty()) {
-            return Optional.empty();
-        }
-        Libro actual = encontrado.get();
+    public Libro actualizar(Long id, Libro datos) {
+        Libro actual = libroRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("El libro con id " + id + " no existe"));
         actual.setTitulo(datos.getTitulo());
         actual.setAutor(datos.getAutor());
         actual.setAnioPublicacion(datos.getAnioPublicacion());
         actual.setGenero(datos.getGenero());
-        return Optional.of(libroRepository.save(actual));
-
-
+        return libroRepository.save(actual);
     }
 
 
 
+    public List<Libro> buscar(String q) {
+        if (q == null || q.isBlank()) {
+            return listar();
+        }
+        return libroRepository.findByTituloContainingIgnoreCaseOrAutorContainingIgnoreCase(q, q);
+    }
     public boolean eliminar(Long id) {
         if (!libroRepository.existsById(id)) {
             return false;

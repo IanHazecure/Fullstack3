@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.validation.annotation.Validated;
 
 import cl.duoc.biblioteca.model.Libro;
@@ -36,7 +37,10 @@ public class LibroController {
         return libroService.listar();
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/buscar")
+    public List<Libro> buscar(@RequestParam(required = false) String q) {
+        return libroService.buscar(q);
+    }
     public ResponseEntity<Libro> buscarPorId(@PathVariable @Positive(message = "El id debe ser positivo") Long id) {
         Optional<Libro> libro = libroService.buscarPorId(id);
         return libro.map(ResponseEntity::ok)
@@ -49,11 +53,10 @@ public class LibroController {
     }
 
     @PutMapping("/{id}")
-        public ResponseEntity<Libro> actualizar(@PathVariable @Positive(message = "El id debe ser positivo") Long id,
+    public ResponseEntity<Libro> actualizar(@PathVariable @Positive(message = "El id debe ser positivo") Long id,
             @Valid @RequestBody Libro datos) {
-        Optional<Libro> libro = libroService.actualizar(id, datos);
-        return libro.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        Libro libro = libroService.actualizar(id, datos);
+        return ResponseEntity.ok(libro);
     }
 
     @DeleteMapping("/{id}")

@@ -2,6 +2,7 @@ package cl.duoc.libros.controller;
 
 import cl.duoc.libros.model.Libro;
 import cl.duoc.libros.service.LibroService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,12 +24,12 @@ public class LibroController {
     }
 
     @PostMapping
-    public Libro create(@RequestBody Libro libro) {
+    public Libro create(@Valid @RequestBody Libro libro) {
         return service.save(libro.getTitulo(), libro.getAutor(), libro.getAnioPublicacion(), libro.getGenero());
     }
 
     @PutMapping("/{id}")
-    public Libro update(@PathVariable Long id, @RequestBody Libro libro) {
+    public Libro update(@PathVariable Long id, @Valid @RequestBody Libro libro) {
         return service.update(id, libro);
     }
 

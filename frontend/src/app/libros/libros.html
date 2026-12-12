@@ -1,29 +1,46 @@
-<h2>Libros</h2>
+<section class="libros">
+  <h2>{{ editandoId ? 'Editar libro' : 'Registrar libro' }}</h2>
 
-<p *ngIf="error" class="error" role="alert">{{ error }}</p>
-<p *ngIf="exito" class="exito" role="status">{{ exito }}</p>
+  <p *ngIf="error" class="error" role="alert">{{ error }}</p>
+  <p *ngIf="exito" class="exito" role="status">{{ exito }}</p>
 
-<form #libroForm="ngForm" (ngSubmit)="guardar(libroForm)">
-  <div>
-    <input [(ngModel)]="form.titulo" #titulo="ngModel" name="titulo" placeholder="Título" required />
-    <small *ngIf="titulo.invalid && titulo.touched">El título es obligatorio.</small>
-  </div>
-  <div>
-    <input [(ngModel)]="form.autor" #autor="ngModel" name="autor" placeholder="Autor" required />
-    <small *ngIf="autor.invalid && autor.touched">El autor es obligatorio.</small>
-  </div>
-  <div>
-    <input [(ngModel)]="form.anioPublicacion" #anio="ngModel" name="anio" type="number" min="0" required />
-    <small *ngIf="anio.invalid && anio.touched">Ingresa un año válido.</small>
-  </div>
-  <input [(ngModel)]="form.genero" name="genero" placeholder="Género" />
-  <button type="submit">{{ editandoId ? 'Actualizar' : 'Crear' }}</button>
-  <button type="button" (click)="reset()">Limpiar</button>
-</form>
-<ul>
-  <li *ngFor="let l of libros">
-    {{ l.titulo }} - {{ l.autor }} ({{ l.anioPublicacion }})
-    <button (click)="editar(l)">Editar</button>
-    <button (click)="eliminar(l.id)">Eliminar</button>
-  </li>
-</ul>
+  <form #libroForm="ngForm" (ngSubmit)="guardar(libroForm)" class="formulario">
+    <label>
+      Título
+      <input [(ngModel)]="form.titulo" #titulo="ngModel" name="titulo" placeholder="Título" required />
+      <small *ngIf="titulo.invalid && titulo.touched">El título es obligatorio.</small>
+    </label>
+    <label>
+      Autor
+      <input [(ngModel)]="form.autor" #autor="ngModel" name="autor" placeholder="Autor" required />
+      <small *ngIf="autor.invalid && autor.touched">El autor es obligatorio.</small>
+    </label>
+    <label>
+      Año de publicación
+      <input [(ngModel)]="form.anioPublicacion" #anio="ngModel" name="anio" type="number" min="0" required />
+      <small *ngIf="anio.invalid && anio.touched">Ingresa un año válido.</small>
+    </label>
+    <label>
+      Género
+      <input [(ngModel)]="form.genero" name="genero" placeholder="Género" />
+    </label>
+    <div class="acciones">
+      <button type="submit">{{ editandoId ? 'Actualizar' : 'Crear' }}</button>
+      <button type="button" class="secundario" (click)="reset()">Limpiar</button>
+    </div>
+  </form>
+
+  <h2>Listado de libros</h2>
+  <p *ngIf="libros.length === 0" class="vacio">No hay libros registrados.</p>
+  <ul class="lista">
+    <li *ngFor="let l of libros" class="item">
+      <span class="detalle">
+        <strong>{{ l.titulo }}</strong> — {{ l.autor }} ({{ l.anioPublicacion }})<span *ngIf="l.genero"> · {{ l.genero }}</span>
+      </span>
+      <span class="acciones">
+        <button type="button" (click)="editar(l)">Editar</button>
+        <button type="button" class="peligro" (click)="eliminar(l.id)">Eliminar</button>
+      </span>
+    </li>
+  </ul>
+</section>

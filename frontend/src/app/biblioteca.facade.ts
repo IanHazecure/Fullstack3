@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class BibliotecaFacade {
-  private readonly baseUrl = 'http://localhost:8080';
+  private readonly baseUrl = '';
 
   constructor(private http: HttpClient) {}
 

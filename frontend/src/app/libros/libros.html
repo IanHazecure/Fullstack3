@@ -1,8 +1,21 @@
 <h2>Libros</h2>
-<form (ngSubmit)="guardar()">
-  <input [(ngModel)]="form.titulo" name="titulo" placeholder="Título" required />
-  <input [(ngModel)]="form.autor" name="autor" placeholder="Autor" required />
-  <input [(ngModel)]="form.anioPublicacion" name="anio" type="number" />
+
+<p *ngIf="error" class="error" role="alert">{{ error }}</p>
+<p *ngIf="exito" class="exito" role="status">{{ exito }}</p>
+
+<form #libroForm="ngForm" (ngSubmit)="guardar(libroForm)">
+  <div>
+    <input [(ngModel)]="form.titulo" #titulo="ngModel" name="titulo" placeholder="Título" required />
+    <small *ngIf="titulo.invalid && titulo.touched">El título es obligatorio.</small>
+  </div>
+  <div>
+    <input [(ngModel)]="form.autor" #autor="ngModel" name="autor" placeholder="Autor" required />
+    <small *ngIf="autor.invalid && autor.touched">El autor es obligatorio.</small>
+  </div>
+  <div>
+    <input [(ngModel)]="form.anioPublicacion" #anio="ngModel" name="anio" type="number" min="0" required />
+    <small *ngIf="anio.invalid && anio.touched">Ingresa un año válido.</small>
+  </div>
   <input [(ngModel)]="form.genero" name="genero" placeholder="Género" />
   <button type="submit">{{ editandoId ? 'Actualizar' : 'Crear' }}</button>
   <button type="button" (click)="reset()">Limpiar</button>

@@ -10,8 +10,10 @@ C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\d
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\repository\LibroRepository.java
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\service\LibroService.java
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\controller\AuthController.java
+C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\controller\UsuarioController.java
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\dto\LoginRequest.java
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\dto\LoginResponse.java
+C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\dto\ProfileUpdateRequest.java
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\dto\RegisterRequest.java
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\dto\UsuarioResponse.java
 C:\Users\Felipe\Documents\GitHub\Fullstack3\editorial-service\src\main\java\cl\duoc\editorial\usuario\model\Rol.java

@@ -20,6 +20,7 @@
 
     <div id="sesion-usuario" class="sesion" hidden>
       <span class="saludo">Hola, <strong id="usuario-nombre"></strong><span id="usuario-rol" class="rol"></span></span>
+      <button type="button" class="btn-sec" id="abrir-perfil">Mi perfil</button>
       <button type="button" class="btn-sec" id="logout">Cerrar sesión</button>
     </div>
   </nav>
@@ -31,16 +32,22 @@
 
   <main>
     <section id="admin-panel" class="panel" hidden>
-      <h2>Agregar libro</h2>
+      <h2 id="libro-titulo-panel">Agregar libro</h2>
       <form id="libro-form">
         <input id="titulo" placeholder="Título" required>
         <input id="autor" placeholder="Autor" required>
         <input id="anio" type="number" placeholder="Año" min="0" required>
         <input id="genero" placeholder="Género" required>
-        <button type="submit">Agregar</button>
+        <button type="submit" id="libro-submit">Agregar</button>
+        <button type="button" class="btn-sec" id="cancelar-edicion" hidden>Cancelar edición</button>
       </form>
       <p id="libro-mensaje"></p>
     </section>
+
+    <div class="busqueda">
+      <label class="solo-lectores" for="busqueda-libros">Buscar libros por título, autor, año o género</label>
+      <input id="busqueda-libros" type="search" placeholder="Buscar por título, autor o género" autocomplete="off">
+    </div>
 
     <p id="mensaje" role="status" aria-live="polite">Cargando libros...</p>
     <div id="libros"></div>
@@ -56,6 +63,7 @@
         <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password" required>
         <button type="submit">Entrar</button>
         <p id="login-mensaje" class="aviso" role="alert"></p>
+        <button type="button" class="enlace" id="abrir-recuperacion">Olvidé mi contraseña</button>
       </form>
 
       <form id="registro-form" class="campos" hidden>
@@ -67,10 +75,32 @@
         <p id="registro-mensaje" class="aviso" role="alert"></p>
       </form>
 
-      <p class="cambio">
+      <form id="recuperacion-form" class="campos" hidden>
+        <input type="email" id="recuperacion-email" placeholder="Email" autocomplete="email" required>
+        <button type="submit">Solicitar recuperación</button>
+        <p id="recuperacion-mensaje" class="aviso" role="status" aria-live="polite"></p>
+        <button type="button" class="enlace" id="volver-login">Volver a iniciar sesión</button>
+      </form>
+
+      <p class="cambio" id="cambio">
         <span id="cambio-texto">¿No tienes cuenta?</span>
         <button type="button" class="enlace" id="cambio-boton">Regístrate</button>
       </p>
+    </div>
+  </dialog>
+
+  <dialog id="perfil-dialog" aria-labelledby="perfil-titulo">
+    <div class="dialog-cuerpo">
+      <button type="button" class="cerrar" id="perfil-cerrar" aria-label="Cerrar">&times;</button>
+      <h2 id="perfil-titulo">Modificar perfil</h2>
+      <form id="perfil-form" class="campos">
+        <label for="perfil-nombre">Nombre</label>
+        <input id="perfil-nombre" required maxlength="120" autocomplete="name">
+        <label for="perfil-email">Email</label>
+        <input id="perfil-email" type="email" required maxlength="160" autocomplete="email">
+        <button type="submit">Guardar cambios</button>
+        <p id="perfil-mensaje" class="aviso" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </dialog>
 
@@ -78,6 +108,7 @@
     const API_URL = '/api/libros';
     const AUTH_URL = '/api/auth/login';
     const REGISTRO_URL = '/api/auth/register';
+    const PERFIL_URL = '/api/usuarios/me';
 
     let token = localStorage.getItem('token');
     let usuario = null;
@@ -90,7 +121,10 @@
     const COLORES = ['#23423a', '#3b3f5c', '#6b2f3a', '#4a3b2a', '#2f4858', '#5a4a6b'];
 
     const dialogo = document.getElementById('auth-dialog');
+    const perfilDialogo = document.getElementById('perfil-dialog');
     let modoAuth = 'login';
+    let librosCatalogo = [];
+    let libroEnEdicion = null;
 
     function colorPara(texto) {
       let h = 0;
@@ -134,7 +168,52 @@
       boton.addEventListener('click', function () { comprar(libro.titulo, boton); });
 
       tarjeta.append(portada, detalle, boton);
+
+      if (usuario && usuario.rol === 'ADMIN') {
+        const acciones = document.createElement('div');
+        acciones.className = 'acciones-libro';
+
+        const editar = document.createElement('button');
+        editar.type = 'button';
+        editar.className = 'btn-sec';
+        editar.textContent = 'Editar';
+        editar.setAttribute('aria-label', 'Editar ' + libro.titulo);
+        editar.addEventListener('click', function () { editarLibro(libro); });
+
+        const eliminar = document.createElement('button');
+        eliminar.type = 'button';
+        eliminar.className = 'btn-peligro';
+        eliminar.textContent = 'Eliminar';
+        eliminar.setAttribute('aria-label', 'Eliminar ' + libro.titulo);
+        eliminar.addEventListener('click', function () { eliminarLibro(libro); });
+
+        acciones.append(editar, eliminar);
+        tarjeta.appendChild(acciones);
+      }
       return tarjeta;
+    }
+
+    function mostrarLibros() {
+      const contenedor = document.getElementById('libros');
+      const mensaje = document.getElementById('mensaje');
+      const termino = document.getElementById('busqueda-libros').value.trim().toLocaleLowerCase();
+      const coincidencias = librosCatalogo.filter(function (libro) {
+        return [libro.titulo, libro.autor, libro.anioPublicacion, libro.genero]
+          .some(function (valor) { return String(valor || '').toLocaleLowerCase().includes(termino); });
+      });
+
+      contenedor.replaceChildren();
+      mensaje.className = '';
+      mensaje.textContent = '';
+
+      if (coincidencias.length === 0) {
+        mensaje.textContent = librosCatalogo.length === 0
+          ? 'Aún no hay libros en el catálogo.'
+          : 'No se encontraron libros que coincidan con la búsqueda.';
+        return;
+      }
+
+      coincidencias.forEach(function (libro) { contenedor.appendChild(crearTarjeta(libro)); });
     }
 
     async function cargarLibros() {
@@ -147,15 +226,8 @@
         const respuesta = await fetch(API_URL);
         if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
 
-        const libros = await respuesta.json();
-        contenedor.textContent = '';
-        mensaje.textContent = '';
-
-        if (libros.length === 0) {
-          mensaje.textContent = 'Aún no hay libros en el catálogo.';
-          return;
-        }
-        libros.forEach(function (libro) { contenedor.appendChild(crearTarjeta(libro)); });
+        librosCatalogo = await respuesta.json();
+        mostrarLibros();
       } catch (error) {
         console.error(error);
         mensaje.className = 'error';
@@ -195,9 +267,15 @@
     function mostrarModo(modo) {
       modoAuth = modo;
       const esLogin = modo === 'login';
+      const esRegistro = modo === 'registro';
+      const esRecuperacion = modo === 'recuperacion';
       document.getElementById('login-form').hidden = !esLogin;
-      document.getElementById('registro-form').hidden = esLogin;
-      document.getElementById('auth-titulo').textContent = esLogin ? 'Iniciar sesión' : 'Crear cuenta';
+      document.getElementById('registro-form').hidden = !esRegistro;
+      document.getElementById('recuperacion-form').hidden = !esRecuperacion;
+      document.getElementById('cambio').hidden = esRecuperacion;
+      document.getElementById('auth-titulo').textContent = esLogin
+        ? 'Iniciar sesión'
+        : esRegistro ? 'Crear cuenta' : 'Recuperar contraseña';
       document.getElementById('cambio-texto').textContent = esLogin ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?';
       document.getElementById('cambio-boton').textContent = esLogin ? 'Regístrate' : 'Inicia sesión';
     }
@@ -212,6 +290,7 @@
       mostrarModo(modo);
       mostrarAviso('login-mensaje', '', false);
       mostrarAviso('registro-mensaje', '', false);
+      mostrarAviso('recuperacion-mensaje', '', false);
       if (!dialogo.open) dialogo.showModal();
     }
 
@@ -306,22 +385,99 @@
       };
 
       try {
-        const respuesta = await fetch(API_URL, {
-          method: 'POST',
+        const editando = libroEnEdicion !== null;
+        const respuesta = await fetch(editando ? API_URL + '/' + libroEnEdicion : API_URL, {
+          method: editando ? 'PUT' : 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + token
           },
           body: JSON.stringify(libro)
         });
-        if (!respuesta.ok) throw new Error(await leerError(respuesta, 'No se pudo agregar el libro'));
+        if (!respuesta.ok) throw new Error(await leerError(respuesta, 'No se pudo guardar el libro'));
 
         document.getElementById('libro-form').reset();
-        mensaje.textContent = 'Libro agregado.';
+        cancelarEdicionLibro();
+        mensaje.textContent = editando ? 'Libro actualizado.' : 'Libro agregado.';
         cargarLibros();
       } catch (error) {
         mensaje.textContent = error.message;
       }
+    }
+
+    function editarLibro(libro) {
+      libroEnEdicion = libro.id;
+      document.getElementById('titulo').value = libro.titulo || '';
+      document.getElementById('autor').value = libro.autor || '';
+      document.getElementById('anio').value = libro.anioPublicacion || '';
+      document.getElementById('genero').value = libro.genero || '';
+      document.getElementById('libro-titulo-panel').textContent = 'Modificar libro';
+      document.getElementById('libro-submit').textContent = 'Guardar cambios';
+      document.getElementById('cancelar-edicion').hidden = false;
+      document.getElementById('libro-mensaje').textContent = '';
+      document.getElementById('admin-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('titulo').focus();
+    }
+
+    function cancelarEdicionLibro() {
+      libroEnEdicion = null;
+      document.getElementById('libro-form').reset();
+      document.getElementById('libro-titulo-panel').textContent = 'Agregar libro';
+      document.getElementById('libro-submit').textContent = 'Agregar';
+      document.getElementById('cancelar-edicion').hidden = true;
+    }
+
+    async function eliminarLibro(libro) {
+      if (!window.confirm('¿Eliminar "' + libro.titulo + '" del catálogo?')) return;
+
+      try {
+        const respuesta = await fetch(API_URL + '/' + libro.id, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!respuesta.ok) throw new Error(await leerError(respuesta, 'No se pudo eliminar el libro'));
+        document.getElementById('libro-mensaje').textContent = 'Libro eliminado.';
+        if (libroEnEdicion === libro.id) cancelarEdicionLibro();
+        cargarLibros();
+      } catch (error) {
+        document.getElementById('libro-mensaje').textContent = error.message;
+      }
+    }
+
+    async function actualizarPerfil(event) {
+      event.preventDefault();
+      mostrarAviso('perfil-mensaje', '', false);
+
+      try {
+        const respuesta = await fetch(PERFIL_URL, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            nombre: document.getElementById('perfil-nombre').value.trim(),
+            email: document.getElementById('perfil-email').value.trim()
+          })
+        });
+        if (!respuesta.ok) throw new Error(await leerError(respuesta, 'No se pudo actualizar el perfil'));
+
+        const data = await respuesta.json();
+        token = data.token;
+        usuario = data.usuario;
+        localStorage.setItem('token', token);
+        localStorage.setItem('usuario', JSON.stringify(usuario));
+        actualizarSesion();
+        mostrarAviso('perfil-mensaje', 'Perfil actualizado.', false);
+      } catch (error) {
+        mostrarAviso('perfil-mensaje', error.message, true);
+      }
+    }
+
+    function solicitarRecuperacion(event) {
+      event.preventDefault();
+      mostrarAviso('recuperacion-mensaje',
+        'Simulación: se envió un mensaje al correo indicado. No se envió ningún correo real.', false);
     }
 
     document.getElementById('abrir-login').addEventListener('click', function () { abrirAuth('login'); });
@@ -334,7 +490,21 @@
 
     document.getElementById('login-form').addEventListener('submit', iniciarSesion);
     document.getElementById('registro-form').addEventListener('submit', registrarse);
+    document.getElementById('recuperacion-form').addEventListener('submit', solicitarRecuperacion);
     document.getElementById('libro-form').addEventListener('submit', crearLibro);
+    document.getElementById('cancelar-edicion').addEventListener('click', cancelarEdicionLibro);
+    document.getElementById('busqueda-libros').addEventListener('input', mostrarLibros);
+    document.getElementById('abrir-recuperacion').addEventListener('click', function () { mostrarModo('recuperacion'); });
+    document.getElementById('volver-login').addEventListener('click', function () { mostrarModo('login'); });
+    document.getElementById('abrir-perfil').addEventListener('click', function () {
+      document.getElementById('perfil-nombre').value = usuario.nombre;
+      document.getElementById('perfil-email').value = usuario.email;
+      mostrarAviso('perfil-mensaje', '', false);
+      perfilDialogo.showModal();
+    });
+    document.getElementById('perfil-cerrar').addEventListener('click', function () { perfilDialogo.close(); });
+    perfilDialogo.addEventListener('click', function (e) { if (e.target === perfilDialogo) perfilDialogo.close(); });
+    document.getElementById('perfil-form').addEventListener('submit', actualizarPerfil);
     document.getElementById('logout').addEventListener('click', cerrarSesion);
 
     actualizarSesion();

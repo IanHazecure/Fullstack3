@@ -161,6 +161,42 @@ main { max-width: 1080px; margin: 0 auto; padding: 1rem 1.5rem 5rem; }
   color: var(--suave);
 }
 
+.busqueda {
+  max-width: 32rem;
+  margin: 0 0 1.5rem;
+}
+.busqueda input { width: 100%; }
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.acciones-libro {
+  display: flex;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+.acciones-libro button {
+  flex: 1;
+  padding: .5rem .65rem;
+  font-size: .9rem;
+}
+.btn-peligro {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+.btn-peligro:hover:not(:disabled) {
+  background: transparent;
+  color: var(--error);
+}
+
 
 button {
   font: inherit;
@@ -309,6 +345,12 @@ dialog::backdrop { background: rgba(10, 16, 14, .55); }
 .aviso:empty { display: none; }
 .aviso.error { color: var(--error); }
 .aviso.ok { color: var(--ok); }
+
+.campos label {
+  margin-bottom: -.45rem;
+  color: var(--suave);
+  font-size: .9rem;
+}
 
 .cambio {
   margin: 1.25rem 0 0;
